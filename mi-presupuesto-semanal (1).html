@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#d4687a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mi Presupuesto">
+<meta name="description" content="Control financiero personal semanal para influencers y emprendedoras">
+<title>Mi Presupuesto Semanal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=Playfair+Display:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#faf8f6;--bg2:#ffffff;--bg3:#f3ede8;
+  --text:#1a1310;--text2:#6b5c52;--text3:#b0968a;
+  --rose:#d4687a;--rose2:#f7e8eb;--rose3:#fdf3f5;
+  --gold:#c9914a;--gold2:#fdf3e7;
+  --mint:#4a9d7a;--mint2:#e8f5ef;
+  --border:#ede5df;--border2:#ddd0c8;
+  --card:rgba(255,255,255,0.85);
+  --shadow:0 2px 16px rgba(180,120,100,0.08);
+  --r:16px;--r2:12px;--r3:8px;
+}
+.dark{
+  --bg:#13100e;--bg2:#1e1814;--bg3:#261f19;
+  --text:#f5ede8;--text2:#b89d90;--text3:#6b5448;
+  --rose:#e87d8f;--rose2:#2a1518;--rose3:#1f1012;
+  --gold:#e0a85c;--gold2:#2a2010;
+  --mint:#5ab98e;--mint2:#0f2018;
+  --border:#33251e;--border2:#4a3528;
+  --card:rgba(30,24,20,0.9);
+  --shadow:0 2px 20px rgba(0,0,0,0.3);
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;min-height:-webkit-fill-available;transition:background .3s,color .3s;font-size:15px;line-height:1.5;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:'Playfair Display',serif;font-weight:500}
+.app{max-width:900px;margin:0 auto;padding:0 0 100px}
+
+/* NAV */
+.topnav{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 0;position:sticky;top:0;z-index:100;background:var(--bg)}
+.logo{font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--rose);font-weight:400}
+.logo span{font-weight:300;color:var(--text2);font-size:0.9rem;font-family:'DM Sans',sans-serif;display:block;margin-top:-4px}
+.nav-actions{display:flex;gap:8px;align-items:center}
+.icon-btn{background:var(--bg2);border:1px solid var(--border);border-radius:50%;width:40px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:17px;transition:all .2s;color:var(--text2)}
+.icon-btn:hover{background:var(--rose2);border-color:var(--rose);color:var(--rose)}
+
+/* TABS */
+.tabs{display:flex;gap:4px;padding:16px 20px 0;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{padding:8px 16px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;white-space:nowrap;transition:all .2s;-webkit-tap-highlight-color:transparent}
+.tab.active{background:var(--rose);color:#fff;border-color:var(--rose)}
+.tab:hover:not(.active){background:var(--rose3);border-color:var(--rose);color:var(--rose)}
+
+/* SECTIONS */
+.section{display:none;padding:20px;animation:fadeIn .3s ease}
+.section.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:18px;backdrop-filter:blur(10px)}
+.card-sm{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:14px}
+
+/* DASHBOARD */
+.week-header{text-align:center;padding:12px 0 18px}
+.week-label{font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+.week-dates{font-size:1.6rem;color:var(--text);font-family:'Playfair Display',serif}
+
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:14px 16px;transition:transform .2s}
+.stat-card:hover{transform:translateY(-2px)}
+.stat-card.featured{background:linear-gradient(135deg,var(--rose),#c45470);border:none;color:#fff}
+.stat-card.featured .stat-label{color:rgba(255,255,255,0.75)}
+.stat-card.featured .stat-value{color:#fff}
+.stat-label{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin-bottom:4px}
+.stat-value{font-size:1.4rem;font-family:'Playfair Display',serif;color:var(--text);font-weight:500}
+.stat-sub{font-size:11px;color:var(--text3);margin-top:2px}
+
+/* PROGRESS BAR */
+.progress-section{margin-bottom:14px}
+.progress-label{display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:6px}
+.progress-bar{height:6px;background:var(--bg3);border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;border-radius:3px;transition:width .8s cubic-bezier(.4,0,.2,1);background:var(--rose)}
+.progress-fill.good{background:var(--mint)}
+.progress-fill.warn{background:var(--gold)}
+.progress-fill.bad{background:#e05050}
+
+/* ADD BTN */
+.fab-group{display:flex;gap:8px;margin-bottom:16px}
+.fab{flex:1;padding:13px;border-radius:var(--r2);border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;-webkit-tap-highlight-color:transparent}
+.fab-expense{background:var(--rose);color:#fff;box-shadow:0 4px 14px rgba(212,104,122,0.3)}
+.fab-expense:hover{background:#c45470;transform:translateY(-2px);box-shadow:0 6px 18px rgba(212,104,122,0.4)}
+.fab-expense:active{transform:scale(.97)}
+.fab-income{background:var(--mint2);color:var(--mint);border:1px solid var(--mint)}
+.fab-income:hover{background:var(--mint);color:#fff;transform:translateY(-2px)}
+.fab-income:active{transform:scale(.97)}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:200;display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px)}
+.modal-bg.open{display:flex}
+.modal{background:var(--bg2);border-radius:var(--r) var(--r) 0 0;padding:24px 20px env(safe-area-inset-bottom,32px);width:100%;max-width:500px;animation:slideUp .3s cubic-bezier(.4,0,.2,1)}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-handle{width:36px;height:4px;background:var(--border2);border-radius:2px;margin:0 auto 20px;cursor:pointer}
+.modal h3{font-size:1.2rem;margin-bottom:20px;color:var(--text)}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:12px;color:var(--text2);margin-bottom:5px;text-transform:uppercase;letter-spacing:.06em}
+.form-control{width:100%;padding:12px 14px;border:1px solid var(--border2);border-radius:var(--r3);background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;outline:none;transition:border .2s;-webkit-appearance:none}
+.form-control:focus{border-color:var(--rose);box-shadow:0 0 0 3px rgba(212,104,122,0.12)}
+select.form-control{cursor:pointer}
+.modal-btns{display:flex;gap:8px;margin-top:18px}
+.btn{flex:1;padding:13px;border-radius:var(--r3);border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;transition:all .2s;-webkit-tap-highlight-color:transparent}
+.btn-primary{background:var(--rose);color:#fff;box-shadow:0 4px 12px rgba(212,104,122,0.25)}
+.btn-primary:hover{background:#c45470}
+.btn-primary:active{transform:scale(.97)}
+.btn-secondary{background:var(--bg3);color:var(--text2);border:1px solid var(--border)}
+.btn-secondary:hover{background:var(--border)}
+
+/* CHART */
+.chart-wrap{position:relative;height:210px;margin-top:4px}
+
+/* HISTORY */
+.tx-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);transition:background .2s;border-radius:var(--r3)}
+.tx-item:last-child{border:none}
+.tx-icon{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.tx-info{flex:1;min-width:0}
+.tx-desc{font-size:14px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx-meta{font-size:12px;color:var(--text3);margin-top:2px}
+.tx-amount{font-size:15px;font-weight:600;flex-shrink:0}
+.tx-amount.expense{color:var(--rose)}
+.tx-amount.income{color:var(--mint)}
+.tx-amount.infl{color:var(--gold)}
+.tx-actions{display:flex;gap:4px}
+.tx-act-btn{background:none;border:none;cursor:pointer;color:var(--text3);font-size:15px;padding:5px;border-radius:6px;transition:all .2s;-webkit-tap-highlight-color:transparent}
+.tx-act-btn:hover{color:var(--rose);background:var(--rose2)}
+
+/* BADGES */
+.badge-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;min-height:28px}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:20px;font-size:12px;font-weight:500;animation:badgePop .4s cubic-bezier(.34,1.56,.64,1)}
+@keyframes badgePop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+.badge-gold{background:var(--gold2);color:var(--gold)}
+.badge-rose{background:var(--rose2);color:var(--rose)}
+.badge-mint{background:var(--mint2);color:var(--mint)}
+.badge-gray{background:var(--bg3);color:var(--text3)}
+
+/* CELEBRATION */
+.celebration{position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,0.5);backdrop-filter:blur(8px)}
+.celebration.show{display:flex}
+.confetti-msg{background:var(--bg2);border:2px solid var(--rose);border-radius:var(--r);padding:32px;text-align:center;animation:popIn .5s cubic-bezier(.34,1.56,.64,1);position:relative;z-index:1;max-width:340px;width:100%}
+.confetti-msg h2{font-size:1.5rem;color:var(--rose);margin-bottom:8px}
+.confetti-msg p{color:var(--text2);font-size:14px;line-height:1.6}
+.confetti-pieces{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+@keyframes popIn{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
+
+/* GOALS */
+.goal-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:16px;margin-bottom:10px;transition:transform .2s}
+.goal-card:hover{transform:translateY(-1px)}
+.goal-name{font-size:15px;font-weight:500;color:var(--text);margin-bottom:2px}
+.goal-target{font-size:12px;color:var(--text3);margin-bottom:10px}
+.goal-actions{display:flex;gap:6px;margin-top:12px}
+.goal-btn{flex:1;padding:8px;border-radius:var(--r3);border:1px solid var(--border);background:var(--bg3);color:var(--text2);cursor:pointer;font-size:12px;font-family:'DM Sans',sans-serif;transition:all .2s;-webkit-tap-highlight-color:transparent}
+.goal-btn:hover{background:var(--rose2);border-color:var(--rose);color:var(--rose)}
+.goal-btn.add-btn{background:var(--rose);color:#fff;border-color:var(--rose);box-shadow:0 3px 10px rgba(212,104,122,0.2)}
+.goal-btn.add-btn:hover{background:#c45470}
+
+/* INFLUENCER */
+.infl-type-tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.infl-tab{padding:6px 13px;border-radius:16px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);cursor:pointer;font-size:12px;transition:all .2s;font-family:'DM Sans',sans-serif;-webkit-tap-highlight-color:transparent}
+.infl-tab.active{background:var(--gold2);color:var(--gold);border-color:var(--gold)}
+.infl-tab:hover:not(.active){background:var(--gold2);border-color:var(--gold);color:var(--gold)}
+
+/* SETTINGS */
+.settings-row{display:flex;align-items:center;justify-content:space-between;padding:15px 0;border-bottom:1px solid var(--border)}
+.settings-row:last-child{border:none}
+.settings-label{font-size:14px;color:var(--text);font-weight:500}
+.settings-sub{font-size:12px;color:var(--text3);margin-top:2px}
+.toggle{position:relative;width:46px;height:26px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:var(--bg3);border-radius:13px;cursor:pointer;transition:.3s;border:1px solid var(--border2)}
+.slider:before{content:'';position:absolute;width:20px;height:20px;left:2px;top:2px;background:#fff;border-radius:50%;transition:.3s;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+input:checked+.slider{background:var(--rose);border-color:var(--rose)}
+input:checked+.slider:before{transform:translateX(20px)}
+
+/* SECTION HEADER */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.section-title{font-size:1.15rem;color:var(--text)}
+.section-action{background:var(--rose);color:#fff;border:none;border-radius:var(--r3);padding:8px 16px;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;-webkit-tap-highlight-color:transparent}
+.section-action:hover{background:#c45470}
+
+/* EMPTY STATE */
+.empty{text-align:center;padding:36px 20px;color:var(--text3)}
+.empty-icon{font-size:44px;margin-bottom:12px;opacity:.7}
+.empty p{font-size:14px;line-height:1.6}
+
+/* STREAK */
+.streak-card{background:linear-gradient(135deg,#fdf0e4,var(--gold2));border:1px solid #f0c88a;border-radius:var(--r2);padding:14px 16px;margin-bottom:14px;display:flex;align-items:center;gap:14px}
+.dark .streak-card{background:linear-gradient(135deg,#2a1c08,#332208);border-color:#5a3a10}
+.streak-num{font-size:2.2rem;font-family:'Playfair Display',serif;color:var(--gold);min-width:52px;text-align:center;line-height:1}
+.streak-info small{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em}
+.streak-info p{font-size:14px;font-weight:500;color:var(--text);margin-top:3px}
+
+/* WEEK NAV */
+.week-nav{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:16px}
+.week-nav-btn{background:none;border:1px solid var(--border);border-radius:50%;width:34px;height:34px;cursor:pointer;color:var(--text2);font-size:18px;display:flex;align-items:center;justify-content:center;transition:all .2s;-webkit-tap-highlight-color:transparent}
+.week-nav-btn:hover{background:var(--rose2);color:var(--rose);border-color:var(--rose)}
+.week-nav-label{font-size:13px;color:var(--text2);min-width:130px;text-align:center;font-weight:500}
+
+/* LOGROS */
+.achievement-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.achievement-item:last-child{border:none}
+.ach-icon{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;transition:all .3s}
+.ach-icon.done{background:var(--gold2)}
+.ach-icon.locked{background:var(--bg3);opacity:.4;filter:grayscale(1)}
+
+/* DIVIDER */
+.divider{height:1px;background:var(--border);margin:16px 0}
+
+/* RESPONSIVE */
+@media(min-width:600px){
+  .stat-grid{grid-template-columns:repeat(4,1fr)}
+  .fab-group{max-width:380px}
+}
+@media(min-width:768px){
+  .topnav{padding:20px 28px 0}
+  .tabs{padding:16px 28px 0}
+  .section{padding:20px 28px}
+}
+
+/* PWA SPLASH */
+@media(display-mode:standalone){
+  .topnav{padding-top:max(18px,env(safe-area-inset-top))}
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+  <!-- TOP NAV -->
+  <div class="topnav">
+    <div>
+      <div class="logo">Mi Presupuesto <span>control financiero ✨</span></div>
+    </div>
+    <div class="nav-actions">
+      <button class="icon-btn" onclick="toggleDark()" title="Modo oscuro/claro">🌙</button>
+      <button class="icon-btn" onclick="openSettings()" title="Configuración">⚙️</button>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs" role="tablist">
+    <button class="tab active" onclick="switchTab('dashboard',this)" role="tab">📊 Dashboard</button>
+    <button class="tab" onclick="switchTab('historial',this)" role="tab">📋 Historial</button>
+    <button class="tab" onclick="switchTab('influencer',this)" role="tab">🌟 Ingresos Influencer</button>
+    <button class="tab" onclick="switchTab('metas',this)" role="tab">🎯 Metas</button>
+    <button class="tab" onclick="switchTab('logros',this)" role="tab">🏆 Logros</button>
+  </div>
+
+  <!-- ===== DASHBOARD ===== -->
+  <div class="section active" id="sec-dashboard" role="tabpanel">
+    <div class="week-header">
+      <div class="week-label">Semana activa</div>
+      <div class="week-dates" id="week-dates-label">–</div>
+    </div>
+
+    <div class="streak-card" id="streak-card" style="display:none">
+      <div class="streak-num" id="streak-num">0</div>
+      <div class="streak-info">
+        <small>racha actual</small>
+        <p id="streak-text">Semanas exitosas 🔥</p>
+      </div>
+    </div>
+
+    <div class="badge-row" id="badge-row" aria-live="polite"></div>
+
+    <div class="stat-grid">
+      <div class="stat-card featured">
+        <div class="stat-label">Presupuesto</div>
+        <div class="stat-value" id="stat-budget">$0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Disponible</div>
+        <div class="stat-value" id="stat-available">$0</div>
+        <div class="stat-sub" id="stat-available-sub"></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total gastado</div>
+        <div class="stat-value" id="stat-spent">$0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Ingresos extra</div>
+        <div class="stat-value" id="stat-income">$0</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <div class="progress-section">
+        <div class="progress-label"><span>Presupuesto usado</span><span id="pct-budget">0%</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="bar-budget" style="width:0%"></div></div>
+      </div>
+      <div class="progress-section" style="margin-bottom:0">
+        <div class="progress-label">
+          <span>Meta de ahorro (<span id="saving-pct-label">20</span>%)</span>
+          <span id="pct-saving">0%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill good" id="bar-saving" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <div class="fab-group">
+      <button class="fab fab-expense" onclick="openModal('expense')">➕ Agregar gasto</button>
+      <button class="fab fab-income" onclick="openModal('income')">💚 Agregar ingreso</button>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <div class="section-header" style="margin-bottom:10px">
+        <h3 style="font-size:1rem">Gastos por categoría</h3>
+        <span id="chart-week-info" style="font-size:12px;color:var(--text3)"></span>
+      </div>
+      <div class="chart-wrap"><canvas id="catChart"></canvas></div>
+      <div id="chart-empty" class="empty" style="display:none;padding:16px 0">
+        <div class="empty-icon">🍩</div>
+        <p>Sin gastos esta semana</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-header" style="margin-bottom:10px">
+        <h3 style="font-size:1rem">Últimos movimientos</h3>
+        <button class="btn-link" onclick="switchTabByName('historial')" style="background:none;border:none;color:var(--rose);font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif">Ver todo →</button>
+      </div>
+      <div id="recent-list"></div>
+    </div>
+  </div>
+
+  <!-- ===== HISTORIAL ===== -->
+  <div class="section" id="sec-historial" role="tabpanel">
+    <div class="section-header">
+      <h2 class="section-title">Historial</h2>
+    </div>
+    <div class="week-nav">
+      <button class="week-nav-btn" onclick="navWeek(-1)" title="Semana anterior">‹</button>
+      <div class="week-nav-label" id="hist-week-label">Esta semana</div>
+      <button class="week-nav-btn" onclick="navWeek(1)" title="Siguiente semana">›</button>
+    </div>
+
+    <!-- Week summary in history -->
+    <div class="stat-grid" id="hist-stats" style="grid-template-columns:1fr 1fr;margin-bottom:16px"></div>
+
+    <div class="card">
+      <div id="hist-list"></div>
+    </div>
+  </div>
+
+  <!-- ===== INFLUENCER ===== -->
+  <div class="section" id="sec-influencer" role="tabpanel">
+    <div class="section-header">
+      <h2 class="section-title">Ingresos Influencer 🌟</h2>
+      <button class="section-action" onclick="openModal('influencer')">+ Registrar</button>
+    </div>
+
+    <div class="infl-type-tabs">
+      <button class="infl-tab active" onclick="filterInfl('all',this)">Todos</button>
+      <button class="infl-tab" onclick="filterInfl('collab',this)">🤝 Colaboraciones</button>
+      <button class="infl-tab" onclick="filterInfl('product',this)">🛍️ Productos</button>
+      <button class="infl-tab" onclick="filterInfl('commission',this)">💰 Comisiones</button>
+      <button class="infl-tab" onclick="filterInfl('other',this)">✨ Otros</button>
+    </div>
+
+    <div class="stat-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:16px">
+      <div class="stat-card"><div class="stat-label">Total historico</div><div class="stat-value" id="infl-total">$0</div></div>
+      <div class="stat-card"><div class="stat-label">Este mes</div><div class="stat-value" id="infl-month">$0</div></div>
+      <div class="stat-card"><div class="stat-label">Registros</div><div class="stat-value" id="infl-count">0</div></div>
+    </div>
+
+    <div class="card">
+      <div id="infl-list"></div>
+    </div>
+  </div>
+
+  <!-- ===== METAS ===== -->
+  <div class="section" id="sec-metas" role="tabpanel">
+    <div class="section-header">
+      <h2 class="section-title">Mis Metas 🎯</h2>
+      <button class="section-action" onclick="openGoalModal()">+ Nueva meta</button>
+    </div>
+
+    <!-- Overall progress -->
+    <div class="card" style="margin-bottom:14px" id="goals-summary"></div>
+
+    <div id="metas-list"></div>
+  </div>
+
+  <!-- ===== LOGROS ===== -->
+  <div class="section" id="sec-logros" role="tabpanel">
+    <div class="section-header">
+      <h2 class="section-title">Logros & Estadísticas 🏆</h2>
+    </div>
+    <div id="logros-content"></div>
+  </div>
+</div>
+
+<!-- ===== MODAL ADD/EDIT TRANSACTION ===== -->
+<div class="modal-bg" id="modal-bg" onclick="closeModal(event)" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-handle" onclick="closeModal()"></div>
+    <h3 id="modal-title">Agregar gasto</h3>
+
+    <div class="form-group">
+      <label for="f-amount">Monto (MXN)</label>
+      <input type="number" class="form-control" id="f-amount" placeholder="0.00" min="0" step="0.01" inputmode="decimal">
+    </div>
+    <div class="form-group">
+      <label for="f-desc">Descripción</label>
+      <input type="text" class="form-control" id="f-desc" placeholder="¿En qué fue?">
+    </div>
+    <div class="form-group" id="f-cat-group">
+      <label for="f-cat">Categoría</label>
+      <select class="form-control" id="f-cat">
+        <option value="comida">🍔 Comida & Restaurantes</option>
+        <option value="transporte">🚗 Transporte</option>
+        <option value="belleza">💄 Belleza & Cuidado personal</option>
+        <option value="ropa">👗 Ropa & Accesorios</option>
+        <option value="entretenimiento">🎬 Entretenimiento</option>
+        <option value="salud">💊 Salud & Bienestar</option>
+        <option value="hogar">🏠 Hogar & Servicios</option>
+        <option value="educacion">📚 Educación</option>
+        <option value="negocios">💼 Negocios & Inversión</option>
+        <option value="tecnologia">📱 Tecnología</option>
+        <option value="viajes">✈️ Viajes</option>
+        <option value="otro">✨ Otro</option>
+      </select>
+    </div>
+    <div class="form-group" id="f-infl-type-group" style="display:none">
+      <label for="f-infl-type">Tipo de ingreso</label>
+      <select class="form-control" id="f-infl-type">
+        <option value="collab">🤝 Colaboración pagada</option>
+        <option value="product">🛍️ Venta de productos</option>
+        <option value="commission">💰 Comisión / Afiliados</option>
+        <option value="other">✨ Otro ingreso</option>
+      </select>
+    </div>
+    <div class="form-group" id="f-note-group" style="display:none">
+      <label for="f-note">Marca / Cliente / Nota</label>
+      <input type="text" class="form-control" id="f-note" placeholder="ej. Marca ABC, cliente XYZ...">
+    </div>
+
+    <div class="modal-btns">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveTransaction()">Guardar ✨</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL GOALS ===== -->
+<div class="modal-bg" id="goal-modal-bg" onclick="closeGoalModal(event)" role="dialog" aria-modal="true">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-handle" onclick="closeGoalModal()"></div>
+    <h3 id="goal-modal-title">Nueva meta</h3>
+
+    <div class="form-group">
+      <label for="g-name">Nombre de la meta</label>
+      <input type="text" class="form-control" id="g-name" placeholder="ej. Viaje a París ✈️">
+    </div>
+    <div class="form-group">
+      <label for="g-cat">Categoría</label>
+      <select class="form-control" id="g-cat">
+        <option value="viaje">✈️ Viaje</option>
+        <option value="negocio">💼 Negocio / Inversión</option>
+        <option value="compra">🛍️ Compra importante</option>
+        <option value="fondo">💰 Fondo de emergencia</option>
+        <option value="education">📚 Educación</option>
+        <option value="otro">🌟 Otro sueño</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="g-target">Monto objetivo (MXN)</label>
+      <input type="number" class="form-control" id="g-target" placeholder="0.00" min="0" inputmode="decimal">
+    </div>
+    <div class="form-group">
+      <label for="g-current">Monto ya ahorrado (MXN)</label>
+      <input type="number" class="form-control" id="g-current" placeholder="0.00" min="0" inputmode="decimal">
+    </div>
+    <div class="form-group">
+      <label for="g-deadline">Fecha objetivo (opcional)</label>
+      <input type="date" class="form-control" id="g-deadline">
+    </div>
+
+    <div class="modal-btns">
+      <button class="btn btn-secondary" onclick="closeGoalModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveGoal()">Guardar meta 🎯</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SETTINGS MODAL ===== -->
+<div class="modal-bg" id="settings-modal-bg" onclick="closeSettings(event)" role="dialog" aria-modal="true">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-handle" onclick="closeSettings()"></div>
+    <h3>Configuración</h3>
+
+    <div class="settings-row">
+      <div>
+        <div class="settings-label">Presupuesto semanal</div>
+        <div class="settings-sub">En pesos mexicanos (MXN)</div>
+      </div>
+      <input type="number" class="form-control" id="set-budget" style="width:130px;text-align:right" min="0" inputmode="decimal">
+    </div>
+    <div class="settings-row">
+      <div>
+        <div class="settings-label">Meta de ahorro semanal</div>
+        <div class="settings-sub">Porcentaje del presupuesto</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <input type="number" class="form-control" id="set-saving-pct" style="width:70px;text-align:right" min="0" max="100">
+        <span style="color:var(--text2);font-size:14px">%</span>
+      </div>
+    </div>
+    <div class="settings-row">
+      <div>
+        <div class="settings-label">Nombre de usuario</div>
+        <div class="settings-sub">Para personalizar tu app</div>
+      </div>
+      <input type="text" class="form-control" id="set-name" style="width:130px;text-align:right" placeholder="Tu nombre">
+    </div>
+    <div class="settings-row">
+      <div><div class="settings-label">Modo oscuro</div></div>
+      <label class="toggle">
+        <input type="checkbox" id="set-dark" onchange="applyDarkFromToggle()">
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="modal-btns" style="margin-top:20px">
+      <button class="btn btn-secondary" onclick="closeSettings()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveSettings()">Guardar ✨</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CELEBRATION OVERLAY ===== -->
+<div class="celebration" id="celebration" role="alert" aria-live="assertive">
+  <div class="confetti-pieces" id="confetti-pieces"></div>
+  <div class="confetti-msg">
+    <div style="font-size:3rem;margin-bottom:12px" id="cel-emoji">🎉</div>
+    <h2 id="cel-title">¡Felicitaciones!</h2>
+    <p id="cel-msg" style="margin-top:8px">Has logrado algo increíble.</p>
+    <button class="btn btn-primary" style="margin-top:20px;max-width:220px;margin-left:auto;margin-right:auto;display:block" onclick="closeCelebration()">
+      ¡Gracias! ✨
+    </button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA & CONSTANTS
+// ============================================================
+const CATS = {
+  comida:'🍔',transporte:'🚗',belleza:'💄',ropa:'👗',
+  entretenimiento:'🎬',salud:'💊',hogar:'🏠',educacion:'📚',
+  negocios:'💼',tecnologia:'📱',viajes:'✈️',otro:'✨',
+  collab:'🤝',product:'🛍️',commission:'💰',other:'✨'
+};
+const GOALT = {viaje:'✈️',negocio:'💼',compra:'🛍️',fondo:'💰',education:'📚',otro:'🌟'};
+const CAT_COLORS = ['#d4687a','#c9914a','#4a9d7a','#7b68c9','#5aa8d4','#d46897','#9ac950','#d4a468','#68b4d4','#aab8d4','#d4c868','#aaa'];
+
+let state = loadState();
+let currentModalType = 'expense';
+let editingId = null;
+let goalEditId = null;
+let histWeekOffset = 0;
+let inflFilter = 'all';
+let catChart = null;
+let celebrationShownThisSession = new Set();
+
+// ============================================================
+// PERSISTENCE
+// ============================================================
+function loadState() {
+  try {
+    const s = JSON.parse(localStorage.getItem('mpres_v3') || 'null');
+    if (s) return s;
+  } catch(e) {}
+  return {
+    settings: { budget: 12000, savingPct: 20, dark: false, name: '' },
+    transactions: [],
+    influencer: [],
+    goals: [],
+    streak: 0,
+    lastCelebWeek: null,
+    _currentWeek: null,
+  };
+}
+function saveState() {
+  localStorage.setItem('mpres_v3', JSON.stringify(state));
+}
+
+// ============================================================
+// DATE / WEEK HELPERS
+// ============================================================
+function weekKey(d) {
+  const dt = d || new Date();
+  const jan1 = new Date(dt.getFullYear(), 0, 1);
+  const w = Math.ceil(((dt - jan1) / 86400000 + jan1.getDay() + 1) / 7);
+  return `${dt.getFullYear()}-W${String(w).padStart(2,'0')}`;
+}
+function weekDates(offset) {
+  const now = new Date();
+  const day = now.getDay();
+  const mon = new Date(now);
+  mon.setDate(now.getDate() - (day === 0 ? 6 : day - 1) + offset * 7);
+  mon.setHours(0,0,0,0);
+  const sun = new Date(mon);
+  sun.setDate(mon.getDate() + 6);
+  sun.setHours(23,59,59,999);
+  return { mon, sun, key: weekKey(mon) };
+}
+function fmt(d) { return d.toLocaleDateString('es-MX', {day:'2-digit', month:'short'}); }
+function fmtMXN(n) { return '$' + Math.abs(n).toLocaleString('es-MX', {minimumFractionDigits:0, maximumFractionDigits:2}); }
+function fmtDate(iso) { return new Date(iso).toLocaleDateString('es-MX', {day:'2-digit', month:'short', year:'numeric'}); }
+function currentMonth() { const n=new Date(); return `${n.getFullYear()}-${n.getMonth()}`; }
+
+function getWeekTx(key) { return state.transactions.filter(t => t.weekKey === key); }
+function getWeekExpenses(key) { return getWeekTx(key).filter(t => t.type === 'expense'); }
+function getWeekIncomes(key) { return getWeekTx(key).filter(t => t.type === 'income'); }
+function sum(arr) { return arr.reduce((a, b) => a + (b.amount || 0), 0); }
+function currentWeekKey() { return weekKey(); }
+
+// ============================================================
+// DARK MODE
+// ============================================================
+function applyDark(d) {
+  document.body.classList.toggle('dark', d);
+  const btn = document.querySelector('.icon-btn');
+  if (btn) btn.textContent = d ? '☀️' : '🌙';
+  if (document.getElementById('set-dark')) document.getElementById('set-dark').checked = d;
+}
+function toggleDark() {
+  state.settings.dark = !state.settings.dark;
+  applyDark(state.settings.dark);
+  saveState();
+  if (catChart) { setTimeout(() => renderChart(getWeekExpenses(currentWeekKey())), 50); }
+}
+function applyDarkFromToggle() {
+  state.settings.dark = document.getElementById('set-dark').checked;
+  applyDark(state.settings.dark);
+  saveState();
+}
+
+// ============================================================
+// TABS
+// ============================================================
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('sec-' + id).classList.add('active');
+  if (id === 'historial') renderHistorial();
+  if (id === 'influencer') renderInfluencer();
+  if (id === 'metas') renderMetas();
+  if (id === 'logros') renderLogros();
+}
+function switchTabByName(id) {
+  const tabs = document.querySelectorAll('.tab');
+  const map = {dashboard:0,historial:1,influencer:2,metas:3,logros:4};
+  if (map[id] !== undefined) switchTab(id, tabs[map[id]]);
+}
+
+// ============================================================
+// SETTINGS
+// ============================================================
+function openSettings() {
+  document.getElementById('set-budget').value = state.settings.budget;
+  document.getElementById('set-saving-pct').value = state.settings.savingPct;
+  document.getElementById('set-dark').checked = state.settings.dark;
+  document.getElementById('set-name').value = state.settings.name || '';
+  document.getElementById('settings-modal-bg').classList.add('open');
+}
+function closeSettings(e) {
+  if (!e || e.target === document.getElementById('settings-modal-bg'))
+    document.getElementById('settings-modal-bg').classList.remove('open');
+}
+function saveSettings() {
+  state.settings.budget = parseFloat(document.getElementById('set-budget').value) || 12000;
+  state.settings.savingPct = parseFloat(document.getElementById('set-saving-pct').value) || 20;
+  state.settings.name = document.getElementById('set-name').value.trim();
+  saveState();
+  closeSettings();
+  renderDashboard();
+}
+
+// ============================================================
+// MODAL TRANSACTION
+// ============================================================
+function openModal(type, editId) {
+  currentModalType = type;
+  editingId = editId || null;
+
+  const isInfl = type === 'influencer';
+  const isStd = type === 'expense' || type === 'income';
+
+  document.getElementById('f-cat-group').style.display = isStd ? 'block' : 'none';
+  document.getElementById('f-infl-type-group').style.display = isInfl ? 'block' : 'none';
+  document.getElementById('f-note-group').style.display = isInfl ? 'block' : 'none';
+
+  const titles = { expense:'Agregar gasto', income:'Agregar ingreso extra', influencer:'Registrar ingreso influencer' };
+  document.getElementById('modal-title').textContent = editId ? 'Editar registro' : titles[type];
+
+  if (editId) {
+    const arr = isInfl ? state.influencer : state.transactions;
+    const tx = arr.find(t => t.id === editId);
+    if (tx) {
+      document.getElementById('f-amount').value = tx.amount;
+      document.getElementById('f-desc').value = tx.desc || '';
+      if (isStd) document.getElementById('f-cat').value = tx.cat || 'otro';
+      if (isInfl) {
+        document.getElementById('f-infl-type').value = tx.inflType || 'other';
+        document.getElementById('f-note').value = tx.note || '';
+      }
+    }
+  } else {
+    document.getElementById('f-amount').value = '';
+    document.getElementById('f-desc').value = '';
+    document.getElementById('f-cat').value = 'comida';
+    document.getElementById('f-infl-type').value = 'collab';
+    document.getElementById('f-note').value = '';
+  }
+
+  document.getElementById('modal-bg').classList.add('open');
+  setTimeout(() => document.getElementById('f-amount').focus(), 350);
+}
+function closeModal(e) {
+  if (!e || e.target === document.getElementById('modal-bg'))
+    document.getElementById('modal-bg').classList.remove('open');
+}
+
+function saveTransaction() {
+  const amount = parseFloat(document.getElementById('f-amount').value);
+  if (!amount || amount <= 0) { alert('Ingresa un monto válido.'); return; }
+  const desc = document.getElementById('f-desc').value.trim() || 'Sin descripción';
+  const wk = currentWeekKey();
+  const isInfl = currentModalType === 'influencer';
+
+  if (isInfl) {
+    const tx = {
+      id: editingId || Date.now().toString(),
+      amount, desc,
+      inflType: document.getElementById('f-infl-type').value,
+      note: document.getElementById('f-note').value.trim(),
+      date: new Date().toISOString(),
+      weekKey: wk,
+      month: currentMonth()
+    };
+    if (editingId) {
+      const i = state.influencer.findIndex(t => t.id === editingId);
+      if (i > -1) state.influencer[i] = tx;
+    } else {
+      state.influencer.push(tx);
+    }
+  } else {
+    const tx = {
+      id: editingId || Date.now().toString(),
+      type: currentModalType,
+      amount, desc,
+      cat: document.getElementById('f-cat').value,
+      date: new Date().toISOString(),
+      weekKey: wk
+    };
+    if (editingId) {
+      const i = state.transactions.findIndex(t => t.id === editingId);
+      if (i > -1) state.transactions[i] = tx;
+    } else {
+      state.transactions.push(tx);
+    }
+  }
+
+  saveState();
+  closeModal();
+  renderDashboard();
+  checkWeekMilestones();
+}
+
+function deleteTx(id, type) {
+  if (!confirm('¿Eliminar este registro?')) return;
+  if (type === 'influencer') state.influencer = state.influencer.filter(t => t.id !== id);
+  else state.transactions = state.transactions.filter(t => t.id !== id);
+  saveState();
+  renderDashboard();
+  if (document.getElementById('sec-historial').classList.contains('active')) renderHistorial();
+  if (document.getElementById('sec-influencer').classList.contains('active')) renderInfluencer();
+}
+
+// ============================================================
+// RENDER DASHBOARD
+// ============================================================
+function renderDashboard() {
+  const wk = currentWeekKey();
+  const { mon, sun } = weekDates(0);
+  document.getElementById('week-dates-label').textContent = `${fmt(mon)} – ${fmt(sun)}`;
+
+  const exps = getWeekExpenses(wk);
+  const incs = getWeekIncomes(wk);
+  const inflIncs = state.influencer.filter(t => t.weekKey === wk);
+  const totalSpent = sum(exps);
+  const totalIncome = sum(incs) + sum(inflIncs);
+  const budget = state.settings.budget;
+  const available = budget + totalIncome - totalSpent;
+  const pctSpent = budget > 0 ? Math.min(200, (totalSpent / budget * 100)) : 0;
+  const savingTarget = budget * (state.settings.savingPct / 100);
+  const pctSaving = Math.min(100, savingTarget > 0 ? (available / savingTarget * 100) : 0);
+
+  document.getElementById('stat-budget').textContent = fmtMXN(budget);
+  document.getElementById('stat-available').textContent = fmtMXN(available);
+  document.getElementById('stat-available-sub').textContent = available >= 0 ? '✅ balance positivo' : '⚠️ sobre presupuesto';
+  document.getElementById('stat-available-sub').style.color = available >= 0 ? 'var(--mint)' : 'var(--rose)';
+  document.getElementById('stat-spent').textContent = fmtMXN(totalSpent);
+  document.getElementById('stat-income').textContent = fmtMXN(totalIncome);
+  document.getElementById('pct-budget').textContent = pctSpent.toFixed(0) + '%';
+  document.getElementById('saving-pct-label').textContent = state.settings.savingPct;
+
+  const barB = document.getElementById('bar-budget');
+  barB.style.width = Math.min(100, pctSpent) + '%';
+  barB.className = 'progress-fill' + (pctSpent > 90 ? ' bad' : pctSpent > 70 ? ' warn' : '');
+  document.getElementById('pct-saving').textContent = pctSaving.toFixed(0) + '%';
+  document.getElementById('bar-saving').style.width = pctSaving + '%';
+
+  if (state.streak > 0) {
+    document.getElementById('streak-card').style.display = 'flex';
+    document.getElementById('streak-num').textContent = state.streak;
+    document.getElementById('streak-text').textContent =
+      'Semana' + (state.streak === 1 ? '' : 's') + ' exitosa' + (state.streak === 1 ? '' : 's') + ' 🔥';
+  } else {
+    document.getElementById('streak-card').style.display = 'none';
+  }
+
+  renderBadges(pctSaving, pctSpent, totalIncome);
+  renderChart(exps);
+
+  const recent = [...state.transactions, ...state.influencer]
+    .filter(t => t.weekKey === wk)
+    .sort((a, b) => new Date(b.date) - new Date(a.date))
+    .slice(0, 6);
+  renderTxList(recent, 'recent-list', true);
+}
+
+function renderBadges(pctSaving, pctSpent, totalIncome) {
+  const badges = [];
+  if (pctSaving >= state.settings.savingPct && state.settings.budget > 0)
+    badges.push({ icon:'💎', label:'Meta de ahorro alcanzada', cls:'badge-gold' });
+  if (pctSaving >= 50)
+    badges.push({ icon:'🌟', label:'Ahorradora estrella', cls:'badge-rose' });
+  if (totalIncome > 0)
+    badges.push({ icon:'💚', label:'Ingresos extra registrados', cls:'badge-mint' });
+  if (state.streak >= 3)
+    badges.push({ icon:'🔥', label:`Racha ${state.streak} semanas`, cls:'badge-gold' });
+  if (pctSpent <= 50 && state.transactions.length > 0)
+    badges.push({ icon:'🏆', label:'Control total del gasto', cls:'badge-mint' });
+
+  const el = document.getElementById('badge-row');
+  el.innerHTML = badges.map(b => `<span class="badge ${b.cls}">${b.icon} ${b.label}</span>`).join('');
+}
+
+function renderChart(exps) {
+  const ctx = document.getElementById('catChart').getContext('2d');
+  const catTotals = {};
+  exps.forEach(e => { catTotals[e.cat] = (catTotals[e.cat] || 0) + e.amount; });
+  const sorted = Object.entries(catTotals).sort((a,b) => b[1]-a[1]);
+  const labels = sorted.map(([k]) => (CATS[k]||'') + '  ' + (k.charAt(0).toUpperCase() + k.slice(1)));
+  const data = sorted.map(([,v]) => v);
+  const isEmpty = data.length === 0;
+
+  document.getElementById('chart-empty').style.display = isEmpty ? 'block' : 'none';
+  document.getElementById('catChart').style.display = isEmpty ? 'none' : 'block';
+
+  if (catChart) { catChart.destroy(); catChart = null; }
+  if (isEmpty) return;
+
+  const isDark = state.settings.dark;
+  const textCol = isDark ? '#b89d90' : '#6b5c52';
+
+  catChart = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels,
+      datasets: [{
+        data,
+        backgroundColor: CAT_COLORS.slice(0, data.length),
+        borderWidth: 0,
+        hoverOffset: 8
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '62%',
+      plugins: {
+        legend: {
+          position: 'right',
+          labels: {
+            font: { family: 'DM Sans', size: 11 },
+            color: textCol,
+            padding: 10,
+            boxWidth: 10,
+            boxHeight: 10,
+            generateLabels: (chart) => {
+              const ds = chart.data.datasets[0];
+              const total = ds.data.reduce((a,b)=>a+b,0);
+              return chart.data.labels.map((lbl,i) => ({
+                text: lbl + ' · ' + fmtMXN(ds.data[i]),
+                fillStyle: ds.backgroundColor[i],
+                hidden: false,
+                index: i
+              }));
+            }
+          }
+        },
+        tooltip: {
+          callbacks: {
+            label: (c) => ' ' + fmtMXN(c.parsed) + ' (' + (c.parsed/sum(exps)*100).toFixed(1) + '%)'
+          }
+        }
+      }
+    }
+  });
+}
+
+// ============================================================
+// TX LIST RENDERER
+// ============================================================
+function renderTxList(items, containerId, mini) {
+  const el = document.getElementById(containerId);
+  if (!items || items.length === 0) {
+    el.innerHTML = '<div class="empty"><div class="empty-icon">🌸</div><p>Sin movimientos aún.<br>¡Registra tu primer gasto o ingreso!</p></div>';
+    return;
+  }
+  el.innerHTML = items.map(t => {
+    const isInfl = !!t.inflType;
+    const isExpense = t.type === 'expense';
+    const icon = isInfl ? (CATS[t.inflType] || '✨') : (CATS[t.cat] || '💸');
+    const iconBg = isInfl ? 'var(--gold2)' : isExpense ? 'var(--rose2)' : 'var(--mint2)';
+    const amtCls = isInfl ? 'infl' : isExpense ? 'expense' : 'income';
+    const amtPrefix = isExpense ? '–' : '+';
+    const dateStr = new Date(t.date).toLocaleDateString('es-MX', {day:'2-digit', month:'short'});
+    const catLabel = isInfl ? (t.inflType === 'collab' ? 'Colaboración' : t.inflType === 'product' ? 'Producto' : t.inflType === 'commission' ? 'Comisión' : 'Otro') : (t.cat || '');
+    const type = isInfl ? 'influencer' : t.type;
+    const noteHtml = (isInfl && t.note) ? ` · <em>${t.note}</em>` : '';
+
+    return `<div class="tx-item">
+      <div class="tx-icon" style="background:${iconBg}">${icon}</div>
+      <div class="tx-info">
+        <div class="tx-desc" title="${t.desc}">${t.desc}</div>
+        <div class="tx-meta">${catLabel}${noteHtml} · ${dateStr}</div>
+      </div>
+      <div class="tx-amount ${amtCls}">${amtPrefix}${fmtMXN(t.amount)}</div>
+      ${mini ? '' : `<div class="tx-actions">
+        <button class="tx-act-btn" onclick="openModal('${type}','${t.id}')" title="Editar" aria-label="Editar ${t.desc}">✏️</button>
+        <button class="tx-act-btn" onclick="deleteTx('${t.id}','${type}')" title="Eliminar" aria-label="Eliminar ${t.desc}">🗑️</button>
+      </div>`}
+    </div>`;
+  }).join('');
+}
+
+// ============================================================
+// HISTORIAL
+// ============================================================
+function navWeek(dir) {
+  histWeekOffset = Math.min(0, histWeekOffset + dir);
+  renderHistorial();
+}
+function renderHistorial() {
+  const { mon, sun, key } = weekDates(histWeekOffset);
+  document.getElementById('hist-week-label').textContent =
+    histWeekOffset === 0 ? 'Esta semana' : `${fmt(mon)} – ${fmt(sun)}`;
+
+  const exps = getWeekExpenses(key);
+  const incs = getWeekIncomes(key);
+  const inflIncs = state.influencer.filter(t => t.weekKey === key);
+  const totalSpent = sum(exps);
+  const totalIncome = sum(incs) + sum(inflIncs);
+  const budget = state.settings.budget;
+  const available = budget + totalIncome - totalSpent;
+
+  document.getElementById('hist-stats').innerHTML = `
+    <div class="stat-card"><div class="stat-label">Gastado</div><div class="stat-value" style="color:var(--rose)">${fmtMXN(totalSpent)}</div></div>
+    <div class="stat-card"><div class="stat-label">Ingresos</div><div class="stat-value" style="color:var(--mint)">${fmtMXN(totalIncome)}</div></div>
+    <div class="stat-card"><div class="stat-label">Disponible</div><div class="stat-value">${fmtMXN(available)}</div></div>
+    <div class="stat-card"><div class="stat-label">Movimientos</div><div class="stat-value">${exps.length + incs.length + inflIncs.length}</div></div>
+  `;
+
+  const items = [...state.transactions.filter(t=>t.weekKey===key), ...state.influencer.filter(t=>t.weekKey===key)]
+    .sort((a,b) => new Date(b.date) - new Date(a.date));
+  renderTxList(items, 'hist-list', false);
+}
+
+// ============================================================
+// INFLUENCER
+// ============================================================
+function filterInfl(type, btn) {
+  inflFilter = type;
+  document.querySelectorAll('.infl-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  renderInfluencer();
+}
+function renderInfluencer() {
+  const items = inflFilter === 'all' ? state.influencer : state.influencer.filter(t => t.inflType === inflFilter);
+  const total = sum(state.influencer);
+  const thisMonth = state.influencer.filter(t => t.month === currentMonth());
+  const monthTotal = sum(thisMonth);
+
+  document.getElementById('infl-total').textContent = fmtMXN(total);
+  document.getElementById('infl-month').textContent = fmtMXN(monthTotal);
+  document.getElementById('infl-count').textContent = state.influencer.length;
+
+  renderTxList(items.sort((a,b)=>new Date(b.date)-new Date(a.date)), 'infl-list', false);
+}
+
+// ============================================================
+// GOALS
+// ============================================================
+function openGoalModal(editId) {
+  goalEditId = editId || null;
+  document.getElementById('goal-modal-title').textContent = editId ? 'Editar meta' : 'Nueva meta';
+  if (editId) {
+    const g = state.goals.find(g => g.id === editId);
+    if (g) {
+      document.getElementById('g-name').value = g.name;
+      document.getElementById('g-cat').value = g.cat;
+      document.getElementById('g-target').value = g.target;
+      document.getElementById('g-current').value = g.current;
+      document.getElementById('g-deadline').value = g.deadline || '';
+    }
+  } else {
+    document.getElementById('g-name').value = '';
+    document.getElementById('g-cat').value = 'viaje';
+    document.getElementById('g-target').value = '';
+    document.getElementById('g-current').value = '0';
+    document.getElementById('g-deadline').value = '';
+  }
+  document.getElementById('goal-modal-bg').classList.add('open');
+  setTimeout(() => document.getElementById('g-name').focus(), 350);
+}
+function closeGoalModal(e) {
+  if (!e || e.target === document.getElementById('goal-modal-bg'))
+    document.getElementById('goal-modal-bg').classList.remove('open');
+}
+function saveGoal() {
+  const name = document.getElementById('g-name').value.trim();
+  if (!name) { alert('Ingresa un nombre para la meta.'); return; }
+  const g = {
+    id: goalEditId || Date.now().toString(),
+    name,
+    cat: document.getElementById('g-cat').value,
+    target: parseFloat(document.getElementById('g-target').value) || 0,
+    current: parseFloat(document.getElementById('g-current').value) || 0,
+    deadline: document.getElementById('g-deadline').value || null,
+    createdAt: goalEditId ? (state.goals.find(x=>x.id===goalEditId)||{}).createdAt : new Date().toISOString()
+  };
+  if (goalEditId) {
+    const i = state.goals.findIndex(x => x.id === goalEditId);
+    if (i > -1) state.goals[i] = g;
+  } else {
+    state.goals.push(g);
+  }
+  saveState();
+  closeGoalModal();
+  renderMetas();
+}
+function addToGoal(id) {
+  const g = state.goals.find(x => x.id === id);
+  if (!g) return;
+  const amt = parseFloat(prompt(`¿Cuánto quieres abonar a "${g.name}"? (MXN)`));
+  if (!amt || amt <= 0) return;
+  g.current = Math.min(g.target, g.current + amt);
+  saveState();
+  renderMetas();
+  if (g.current >= g.target && !celebrationShownThisSession.has('goal-'+id)) {
+    celebrationShownThisSession.add('goal-'+id);
+    celebrate('🎯', `¡Meta "${g.name}" completada!`, '¡Lo lograste! Ahora ve por el siguiente sueño 🌟');
+  }
+}
+function deleteGoal(id) {
+  if (!confirm('¿Eliminar esta meta?')) return;
+  state.goals = state.goals.filter(g => g.id !== id);
+  saveState();
+  renderMetas();
+}
+function renderMetas() {
+  const el = document.getElementById('metas-list');
+  const sumEl = document.getElementById('goals-summary');
+
+  const totalTarget = sum(state.goals.map(g=>({amount:g.target})));
+  const totalSaved = sum(state.goals.map(g=>({amount:g.current})));
+  const overallPct = totalTarget > 0 ? Math.min(100, (totalSaved/totalTarget*100)) : 0;
+
+  if (state.goals.length > 0) {
+    sumEl.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <div><div class="stat-label">Progreso general de metas</div>
+        <div style="font-size:1.2rem;font-family:'Playfair Display',serif">${fmtMXN(totalSaved)} <span style="color:var(--text3);font-size:0.9rem">de ${fmtMXN(totalTarget)}</span></div></div>
+        <div style="font-size:1.6rem;font-family:'Playfair Display',serif;color:var(--rose)">${overallPct.toFixed(0)}%</div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill good" style="width:${overallPct}%"></div></div>
+    `;
+    sumEl.style.display = 'block';
+  } else {
+    sumEl.style.display = 'none';
+  }
+
+  if (state.goals.length === 0) {
+    el.innerHTML = '<div class="empty"><div class="empty-icon">🎯</div><p>Sin metas aún.<br>¡Crea tu primera meta de ahorro!</p></div>';
+    return;
+  }
+
+  el.innerHTML = state.goals.map(g => {
+    const pct = g.target > 0 ? Math.min(100, (g.current / g.target * 100)) : 0;
+    const emoji = GOALT[g.cat] || '🌟';
+    const done = pct >= 100;
+    const remaining = g.target - g.current;
+    let deadlineHtml = '';
+    if (g.deadline) {
+      const dl = new Date(g.deadline);
+      const today = new Date();
+      const daysLeft = Math.ceil((dl - today) / 86400000);
+      deadlineHtml = `<span style="font-size:11px;color:${daysLeft < 30 ? 'var(--rose)':'var(--text3)'}">📅 ${daysLeft > 0 ? daysLeft + ' días restantes' : 'Fecha pasada'}</span>`;
+    }
+    return `<div class="goal-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px">
+        <div>
+          <div class="goal-name">${emoji} ${g.name}</div>
+          <div class="goal-target">${fmtMXN(g.current)} de ${fmtMXN(g.target)} · ${pct.toFixed(0)}% ${!done ? '· faltan '+fmtMXN(remaining) : ''}</div>
+          ${deadlineHtml}
+        </div>
+        ${done ? '<span class="badge badge-gold">✅ Meta lograda!</span>' : ''}
+      </div>
+      <div class="progress-bar" style="height:8px;margin-top:8px">
+        <div class="progress-fill ${done?'good':pct>60?'':'warn'}" style="width:${pct}%;height:100%"></div>
+      </div>
+      <div class="goal-actions">
+        <button class="goal-btn add-btn" onclick="addToGoal('${g.id}')">💰 Abonar</button>
+        <button class="goal-btn" onclick="openGoalModal('${g.id}')">✏️ Editar</button>
+        <button class="goal-btn" onclick="deleteGoal('${g.id}')">🗑️</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ============================================================
+// LOGROS
+// ============================================================
+function renderLogros() {
+  const el = document.getElementById('logros-content');
+  const allExp = state.transactions.filter(t => t.type === 'expense');
+  const allInc = state.transactions.filter(t => t.type === 'income');
+  const totalExp = sum(allExp);
+  const totalInc = sum(allInc) + sum(state.influencer);
+  const weeksWithData = [...new Set(state.transactions.map(t => t.weekKey))].length;
+  const goalsCompleted = state.goals.filter(g => g.target > 0 && g.current >= g.target).length;
+  const txTotal = state.transactions.length + state.influencer.length;
+
+  const achievements = [
+    { icon:'💸', title:'Primera transacción', desc:'Registraste tu primer movimiento financiero', done: txTotal > 0 },
+    { icon:'🎯', title:'Meta creada', desc:'Creaste tu primera meta de ahorro', done: state.goals.length > 0 },
+    { icon:'✅', title:'Meta cumplida', desc:'Completaste al menos una meta', done: goalsCompleted > 0 },
+    { icon:'🔥', title:'Racha de 3 semanas', desc:'3 semanas exitosas consecutivas', done: state.streak >= 3 },
+    { icon:'🔥🔥', title:'Racha de 5 semanas', desc:'5 semanas exitosas ¡eres imparable!', done: state.streak >= 5 },
+    { icon:'🌟', title:'Influencer activa', desc:'Registraste tus primeros ingresos de influencer', done: state.influencer.length > 0 },
+    { icon:'💎', title:'Influencer PRO', desc:'10+ registros de ingresos influencer', done: state.influencer.length >= 10 },
+    { icon:'📊', title:'Analista financiera', desc:'Registraste datos por 4+ semanas', done: weeksWithData >= 4 },
+    { icon:'🏆', title:'Maestra del ahorro', desc:'Ahorraste el 50%+ del presupuesto en una semana', done: false },
+    { icon:'💰', title:'Inversa en ti', desc:'Metas totales de más de $50,000 MXN', done: sum(state.goals.map(g=>({amount:g.target}))) >= 50000 },
+  ];
+
+  const done = achievements.filter(a => a.done).length;
+
+  el.innerHTML = `
+    <div class="stat-grid" style="grid-template-columns:1fr 1fr;margin-bottom:14px">
+      <div class="stat-card"><div class="stat-label">Total gastado hist.</div><div class="stat-value">${fmtMXN(totalExp)}</div></div>
+      <div class="stat-card"><div class="stat-label">Total ingresos hist.</div><div class="stat-value" style="color:var(--mint)">${fmtMXN(totalInc)}</div></div>
+      <div class="stat-card"><div class="stat-label">Semanas registradas</div><div class="stat-value">${weeksWithData}</div></div>
+      <div class="stat-card"><div class="stat-label">Metas completadas</div><div class="stat-value" style="color:var(--gold)">${goalsCompleted}</div></div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <h3 style="font-size:1rem">Racha actual</h3>
+        <span class="badge badge-gold">${state.streak} semana${state.streak!==1?'s':''} 🔥</span>
+      </div>
+      <div class="progress-label"><span>Objetivo: racha de 5 semanas</span><span>${Math.min(5,state.streak)}/5</span></div>
+      <div class="progress-bar"><div class="progress-fill good" style="width:${Math.min(100,(state.streak/5*100))}%"></div></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <h3 style="font-size:1rem">Logros</h3>
+        <span style="font-size:13px;color:var(--text3)">${done}/${achievements.length} desbloqueados</span>
+      </div>
+      <div class="progress-bar" style="margin-bottom:16px">
+        <div class="progress-fill" style="width:${(done/achievements.length*100).toFixed(0)}%;background:var(--gold)"></div>
+      </div>
+      ${achievements.map(a => `
+        <div class="achievement-item">
+          <div class="ach-icon ${a.done?'done':'locked'}">${a.icon}</div>
+          <div style="flex:1">
+            <div style="font-size:14px;font-weight:500;color:${a.done?'var(--text)':'var(--text3)'}">${a.title}</div>
+            <div style="font-size:12px;color:var(--text3);margin-top:2px">${a.desc}</div>
+          </div>
+          ${a.done ? '<span class="badge badge-gold">✅</span>' : '<span class="badge badge-gray">🔒</span>'}
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+// ============================================================
+// CELEBRATION
+// ============================================================
+function celebrate(emoji, title, msg) {
+  const key = title;
+  if (celebrationShownThisSession.has(key)) return;
+  celebrationShownThisSession.add(key);
+
+  document.getElementById('cel-emoji').textContent = emoji;
+  document.getElementById('cel-title').textContent = title;
+  document.getElementById('cel-msg').textContent = msg;
+  document.getElementById('celebration').classList.add('show');
+  spawnConfetti();
+}
+function closeCelebration() {
+  document.getElementById('celebration').classList.remove('show');
+}
+function spawnConfetti() {
+  const el = document.getElementById('confetti-pieces');
+  el.innerHTML = '';
+  const colors = ['#d4687a','#c9914a','#4a9d7a','#d46897','#7b68c9','#5aa8d4','#d4c868'];
+  for (let i = 0; i < 45; i++) {
+    const p = document.createElement('div');
+    const size = 5 + Math.random() * 10;
+    p.style.cssText = `position:absolute;width:${size}px;height:${size}px;background:${colors[i%colors.length]};border-radius:${Math.random()>0.5?'50%':'2px'};left:${Math.random()*100}%;top:-20px;animation:fall ${1.2+Math.random()*1.5}s ${Math.random()*0.8}s ease-in forwards;opacity:0.9`;
+    el.appendChild(p);
+  }
+}
+
+// ============================================================
+// WEEK MILESTONES & AUTO-RESET
+// ============================================================
+function checkWeekMilestones() {
+  const wk = currentWeekKey();
+  const exps = getWeekExpenses(wk);
+  const incs = getWeekIncomes(wk);
+  const inflIncs = state.influencer.filter(t => t.weekKey === wk);
+  const totalSpent = sum(exps);
+  const totalIncome = sum(incs) + sum(inflIncs);
+  const budget = state.settings.budget;
+  const available = budget + totalIncome - totalSpent;
+  const savingPct = budget > 0 ? (available / budget * 100) : 0;
+
+  // Compare with last week's income
+  const lastWk = weekDates(-1).key;
+  const lastInc = sum(getWeekIncomes(lastWk)) + sum(state.influencer.filter(t=>t.weekKey===lastWk));
+  if (lastInc > 0 && totalIncome > lastInc) {
+    setTimeout(() => celebrate('📈', '¡Tu negocio está creciendo!', 'Generaste más ingresos que la semana pasada. ¡Sigue así! 💪'), 800);
+  }
+
+  // Saving goal achievement
+  if (savingPct >= state.settings.savingPct && state.settings.savingPct > 0 && budget > 0) {
+    setTimeout(() => celebrate('💎', '¡Meta de ahorro alcanzada!', `Ahorraste más del ${state.settings.savingPct}% de tu presupuesto. ¡Eres una crack! 🌟`), 1200);
+  }
+}
+
+function checkWeekAutoReset() {
+  const wk = currentWeekKey();
+  if (!state._currentWeek) {
+    state._currentWeek = wk;
+    saveState();
+    return;
+  }
+  if (state._currentWeek !== wk) {
+    // New week — evaluate last week for streak
+    const lastWk = state._currentWeek;
+    const lastSpent = sum(getWeekExpenses(lastWk));
+    const lastInc = sum(getWeekIncomes(lastWk)) + sum(state.influencer.filter(t=>t.weekKey===lastWk));
+    const lastBudget = state.settings.budget;
+    const lastAvail = lastBudget + lastInc - lastSpent;
+    const wasSaving = lastBudget > 0 ? (lastAvail / lastBudget * 100) : 0;
+    const wasSuccessful = wasSaving >= state.settings.savingPct;
+
+    state.streak = wasSuccessful ? (state.streak + 1) : 0;
+    state._currentWeek = wk;
+    saveState();
+
+    if (state.streak >= 2) {
+      setTimeout(() => celebrate('🔥', `¡Racha de ${state.streak} semanas!`, `Llevas ${state.streak} semanas exitosas consecutivas. ¡Eres increíble! 🏆`), 1500);
+    }
+  }
+}
+
+// ============================================================
+// INIT
+// ============================================================
+function init() {
+  applyDark(state.settings.dark);
+  checkWeekAutoReset();
+  renderDashboard();
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeModal(); closeGoalModal(); closeSettings(); closeCelebration();
+    }
+  });
+
+  // Update chart on resize
+  window.addEventListener('resize', () => {
+    if (catChart) renderChart(getWeekExpenses(currentWeekKey()));
+  });
+}
+
+init();
+</script>
+</body>
+</html>
